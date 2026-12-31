@@ -1,0 +1,34 @@
+# HTTPS Zorunluluğu (SSL Aktifse)
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Dizin Listelemeyi Kapat (Hackerların dosya yapısını görmesini engeller)
+Options -Indexes
+
+# Hassas Dosyalara Doğrudan Erişimi Engelle
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Siber Güvenlik HTTP Başlıkları
+<IfModule mod_headers.c>
+    # Clickjacking Koruması (Sitenizin başka sitelerde iframe ile kopyalanmasını önler)
+    Header always set X-Frame-Options "DENY"
+    
+    # MIME-Type Sniffing Koruması
+    Header always set X-Content-Type-Options "nosniff"
+    
+    # XSS (Cross-Site Scripting) Filtresi
+    Header always set X-XSS-Protection "1; mode=block"
+    
+    # Referrer Gizliliği
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    
+    # Gereksiz Tarayıcı İzinlerini Kapat (Kamera, Mikrofon, Konum vb.)
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    
+    # HSTS (Tarayıcıları yalnızca şifreli HTTPS bağlantısına zorlar)
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
